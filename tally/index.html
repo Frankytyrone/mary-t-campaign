@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#00703c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Tally">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" href="icons/icon-192.png">
+<title>Count Day Tally</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f7f5,#0b140f);--card:light-dark(#fff,#13211a);--ink:light-dark(#0f1a14,#eef3ef);--mute:light-dark(#56635b,#9fb0a5);--line:light-dark(#d7e0da,#26382e);--g:#00703c;--gold:#ffcd00;--red:light-dark(#b3261e,#ff8a80)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{position:sticky;top:0;z-index:5;background:var(--g);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;display:flex;align-items:center;gap:8px}
+header h1{font-size:18px;margin:0;flex:1;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header button{all:unset;cursor:pointer;font-size:15px;padding:8px 10px;border-radius:8px;background:rgba(255,255,255,.15)}
+main{padding:14px 14px calc(28px + env(safe-area-inset-bottom));max-width:760px;margin:0 auto}
+h2{font-size:23px;margin:4px 0 10px;line-height:1.15}
+h3{font-size:18px;margin:18px 0 8px}
+p{margin:0 0 12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.mute{color:var(--mute);font-size:15px}
+label{display:block;font-weight:600;margin:12px 0 6px}
+input,select,textarea{width:100%;font:17px system-ui,sans-serif;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
+textarea{min-height:120px;font-size:15px}
+.btn{display:block;width:100%;font:700 18px system-ui,sans-serif;min-height:54px;border-radius:12px;border:0;background:var(--g);color:#fff;cursor:pointer;margin-top:10px}
+.btn.alt{background:var(--card);color:var(--g);border:2px solid var(--g)}
+.btn.gold{background:var(--gold);color:#1a1400}
+.btn.red{background:var(--red);color:#fff}
+.btn:disabled{opacity:.45}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.cb{all:unset;cursor:pointer;background:var(--card);border:2px solid var(--line);border-radius:12px;padding:10px 10px 8px;display:flex;flex-direction:column;gap:2px;min-height:74px;user-select:none;position:relative}
+.cb:active{transform:scale(.97);border-color:var(--g)}
+.cb b{font-size:16px;line-height:1.15}.cb small{color:var(--mute);font-size:13px}
+.cb .n{position:absolute;right:10px;bottom:6px;font:800 24px system-ui;color:var(--g)}
+.cb.me{border-color:var(--g);background:light-dark(#e8f4ed,#16301f)}
+.cb.flash{animation:fl .25s}@keyframes fl{from{background:var(--gold)}}
+.big{font:800 34px system-ui;color:var(--g)}
+.pill{display:inline-block;padding:2px 9px;border-radius:99px;font-size:13px;font-weight:700;background:light-dark(#e8f4ed,#16301f);color:var(--g)}
+.pill.w{background:light-dark(#fff3cd,#3a3000);color:light-dark(#6b5200,#ffe08a)}
+.pill.r{background:light-dark(#fde8e7,#3a1210);color:var(--red)}
+table{width:100%;border-collapse:collapse;font-size:15px}td,th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:left}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#0f1a14;color:#fff;padding:12px 18px;border-radius:12px;font-weight:600;z-index:20;max-width:92vw}
+.tot{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center}
+.tot input{padding:8px;font-size:18px;width:96px;text-align:right}
+.seg{display:flex;border:2px solid var(--g);border-radius:12px;overflow:hidden;margin:6px 0 12px}.seg button{all:unset;flex:1;text-align:center;padding:10px 4px;font-weight:700;cursor:pointer;color:var(--g)}.seg button[aria-pressed=true]{background:var(--g);color:#fff}
+.hide{display:none!important}
+</style>
+</head>
+<body>
+<header><h1 id="ttl">Count Day Tally</h1><button id="hHome" aria-label="Home">Home</button><button id="hSet" aria-label="Settings">⚙</button></header>
+<main id="app"></main>
+<script>
+const CANDS0=[{"k": "Ahmed", "n": "Thoiba Ahmed", "p": "Ind"}, {"k": "BradleyK", "n": "Kevin Bradley", "p": "Ind"}, {"k": "BradleyV", "n": "Vincent J Bradley", "p": "Ind"}, {"k": "Brogan", "n": "Ciaran Brogan", "p": "FF"}, {"k": "Carr", "n": "Nuala Carr", "p": "Green"}, {"k": "Coyle", "n": "Donál Coyle", "p": "FF"}, {"k": "Devine", "n": "Tomás Seán Devine", "p": "100% Redress"}, {"k": "Haughey", "n": "Sandra Haughey", "p": "SF"}, {"k": "Hughes", "n": "Ulick Hughes", "p": "SF"}, {"k": "Jordan", "n": "Declan Jordan", "p": "Ind"}, {"k": "Kavanagh", "n": "Jimmy Kavanagh", "p": "FG"}, {"k": "Kelly", "n": "Donál \"Mandy\" Kelly", "p": "FF"}, {"k": "McBride", "n": "Michael McBride", "p": "Ind"}, {"k": "McCloskey", "n": "Ann McCloskey", "p": "The Irish People"}, {"k": "McLaughlin", "n": "Michael McLaughlin", "p": "Lab"}, {"k": "McMonagle", "n": "Gerry McMonagle", "p": "SF"}, {"k": "ODonnell", "n": "Selina O'Donnell", "p": "Ind"}, {"k": "Sweeney", "n": "Mary T Sweeney", "p": "Aontú"}];
+const BOXES=[{"box": 63, "place": "Balleeghan – Magherabeg N.S.", "district": "Balleeghan – MC"}, {"box": 64, "place": "Churchill/Glendowan – Stramore N.S.", "district": "Gleann Domhain – JF"}, {"box": 65, "place": "Glenmaquin N.S.", "district": "Glenmaquin – MY"}, {"box": 66, "place": "Glenswilly N.S.", "district": "Glenswilly – KL"}, {"box": 67, "place": "Glenswilly N.S.", "district": "Glenswilly – KL"}, {"box": 68, "place": "Illistrin N.S.", "district": "Illistrin – JZ"}, {"box": 69, "place": "Illistrin N.S.", "district": "Illistrin – JZ"}, {"box": 70, "place": "Letterkenny – Public Services Centre", "district": "Ballymacool/Doon/Glencar – RU-MT"}, {"box": 71, "place": "Letterkenny – Public Services Centre", "district": "Ballymacool/Doon/Glencar – RU-MT"}, {"box": 72, "place": "Letterkenny – Public Services Centre", "district": "Letterkenny Rural Mountain Top – PE"}, {"box": 73, "place": "Letterkenny – Ballyraine N.S.", "district": "Letterkenny Town/Ballyraine – NB"}, {"box": 74, "place": "Letterkenny – Ballyraine N.S.", "district": "Letterkenny Town/Ballyraine – NB"}, {"box": 75, "place": "Letterkenny – Ballyraine N.S.", "district": "Letterkenny Town/Ballyraine – NB"}, {"box": 76, "place": "Letterkenny – Ballyraine N.S.", "district": "Letterkenny Town/Magheranan – PC"}, {"box": 77, "place": "Letterkenny – Ballyraine N.S.", "district": "Letterkenny Town/Magheranan – PC"}, {"box": 78, "place": "Letterkenny – Ballyraine N.S.", "district": "Letterkenny Town/Bunnagee – PD"}, {"box": 79, "place": "Letterkenny – Old Courthouse (Justice Walsh Rd)", "district": "Letterkenny Central No. 3 – NH"}, {"box": 80, "place": "Letterkenny – Old Courthouse (Justice Walsh Rd)", "district": "Letterkenny Central No. 3 – NH"}, {"box": 81, "place": "Letterkenny – Scoil Mhuire gan Smál (Sentry Hill)", "district": "Letterkenny Central No. 1 – NC"}, {"box": 82, "place": "Letterkenny – Scoil Mhuire gan Smál (Sentry Hill)", "district": "Letterkenny Town/Glencar – ND"}, {"box": 83, "place": "Letterkenny – Scoil Mhuire gan Smál (Sentry Hill)", "district": "Letterkenny Town/Glencar – ND"}, {"box": 84, "place": "Letterkenny – Scoil Mhuire gan Smál (Sentry Hill)", "district": "Letterkenny Town/Glencar – ND"}, {"box": 85, "place": "Letterkenny – Scoil Mhuire gan Smál (Sentry Hill)", "district": "Letterkenny Town/Glencar – ND"}, {"box": 86, "place": "Letterkenny – Scoil Mhuire gan Smál (Sentry Hill)", "district": "Letterkenny Town/Glencar – ND"}, {"box": 87, "place": "Letterkenny – Boys/Girls N.S. (Back Road)", "district": "Letterkenny Central No. 2 – NE"}, {"box": 88, "place": "Letterkenny – Boys/Girls N.S. (Back Road)", "district": "Letterkenny/Ballymacool/Oldtown – NF"}, {"box": 89, "place": "Letterkenny – Boys/Girls N.S. (Back Road)", "district": "Letterkenny/Ballymacool/Oldtown – NF"}, {"box": 90, "place": "Letterkenny – Boys/Girls N.S. (Back Road)", "district": "Letterkenny/Ballymacool/Oldtown – NF"}, {"box": 91, "place": "Letterkenny – Boys/Girls N.S. (Back Road)", "district": "Letterkenny/Ballymacool/Oldtown – NF"}, {"box": 92, "place": "Letterkenny – Sports Hall (St Conal's Church)", "district": "Letterkenny Town/Windyhall – NG"}, {"box": 93, "place": "Letterkenny – Sports Hall (St Conal's Church)", "district": "Letterkenny Town/Windyhall – NG"}, {"box": 94, "place": "Letterkenny – Sports Hall (St Conal's Church)", "district": "Letterkenny Town/Windyhall – NG"}, {"box": 95, "place": "Lurgybrack N.S.", "district": "Lurgybrack – NO"}, {"box": 96, "place": "Lurgybrack N.S.", "district": "Lurgybrack – NO"}, {"box": 97, "place": "Manorcunningham – Orange Hall", "district": "Manorcunningham – NP"}, {"box": 98, "place": "Ray N.S.", "district": "Ray/Labbadish – NT"}, {"box": 99, "place": "Ray N.S.", "district": "Ray/Labbadish – NT"}, {"box": 100, "place": "Trenta N.S.", "district": "Edenacarnan/Trenta – JS"}, {"box": 101, "place": "Trenta N.S.", "district": "Edenacarnan/Trenta – JS"}, {"box": 102, "place": "Woodlands N.S.", "district": "Woodlands – NZ"}, {"box": 103, "place": "Woodlands N.S.", "district": "Woodlands – NZ"}, {"box": 104, "place": "Woodlands N.S.", "district": "Woodlands – NZ"}, {"box": 105, "place": "Woodlands N.S.", "district": "Woodlands – NZ"}];
+const VERSION='tally-1';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LS={get:(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let prof=LS.get('mtt-prof',{name:'',sync:'',cands:null,me:'Sweeney'});
+const q=new URLSearchParams(location.search);
+if(q.get('sync')){prof.sync=q.get('sync'); LS.set('mtt-prof',prof); history.replaceState(null,'',location.pathname);}
+const CANDS=()=>prof.cands||CANDS0;
+let queue=LS.get('mtt-queue',[]);      // rows waiting to send
+let done=LS.get('mtt-done',[]);        // rows sent (history)
+let cur=LS.get('mtt-cur',null);        // box in progress
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const toast=t=>{const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2200)};
+const save=()=>{LS.set('mtt-cur',cur);LS.set('mtt-queue',queue);LS.set('mtt-done',done)};
+const boxName=b=>{const x=BOXES.find(y=>y.box==b);return x?`Box ${x.box} · ${x.place}`:'Box '+b};
+const cname=k=>(CANDS().find(c=>c.k===k)||{n:k}).n;
+
+function view(html,title){$('#app').innerHTML=html;$('#ttl').textContent=title||'Count Day Tally';window.scrollTo(0,0)}
+$('#hHome').onclick=()=>home(); $('#hSet').onclick=()=>settings();
+
+function setup(){
+ view(`<h2>Welcome to the count</h2>
+ <p>This app replaces the paper tally sheet. Watch the ballot papers being opened and tap the <b>first preference</b> on each one. When the box is finished, press <b>Finish box</b> and the figures go straight to Mary T's campaign room.</p>
+ <div class="card"><label for="nm">Your name</label><input id="nm" autocomplete="name" value="${esc(prof.name)}" placeholder="e.g. Seán Doherty">
+ <p class="mute" style="margin-top:10px">Your name is attached to the figures so the count team knows who tallied each box. No voter information is ever recorded: ballot papers are anonymous.</p></div>
+ <button class="btn" id="go">Start</button>`,'Set up');
+ $('#go').onclick=()=>{const n=$('#nm').value.trim(); if(!n){toast('Please enter your name');return;} prof.name=n; LS.set('mtt-prof',prof); home();};
+}
+
+function home(){
+ if(!prof.name) return setup();
+ const mine=done.filter(r=>r.kind==='tally');
+ view(`<h2>Hello ${esc(prof.name.split(' ')[0])}</h2>
+ ${cur?`<div class="card"><b>In progress:</b> ${esc(boxName(cur.box))}<br><span class="mute">${cur.kind==='transfer'?'transfer sample':cur.mode==='tap'?cur.tapped+' ballots tapped':'typing totals'}</span><button class="btn" id="resume">Carry on with this box</button></div>`:''}
+ <button class="btn" id="newBox">Tally a box</button>
+ <button class="btn alt" id="newTr">Track transfers (2nd preferences)</button>
+ <div class="card" style="margin-top:14px"><div class="row"><div><div class="big">${mine.length}</div><span class="mute">boxes you've sent</span></div><div><div class="big" style="color:${queue.length?'var(--red)':'var(--g)'}">${queue.length}</div><span class="mute">waiting to send</span></div></div>
+ ${queue.length?`<button class="btn gold" id="retry">Send now</button>`:''}
+ ${prof.sync?'<p class="mute" style="margin:10px 0 0">Connected to the campaign sheet.</p>':'<p class="mute" style="margin:10px 0 0">Not connected to the campaign sheet. Finished boxes can be shared as a text message or file instead. Ask the count coordinator for the app link.</p>'}</div>
+ <button class="btn alt" id="hist">Boxes sent</button>
+ <button class="btn alt" id="guide">How tallying works</button>`,'Count Day Tally');
+ if(cur) $('#resume').onclick=()=>cur.kind==='transfer'?transfer():tally();
+ $('#newBox').onclick=()=>pickBox('tally'); $('#newTr').onclick=()=>pickBox('transfer');
+ if($('#retry')) $('#retry').onclick=()=>flush(true);
+ $('#hist').onclick=history_; $('#guide').onclick=guide;
+}
+
+function pickBox(kind){
+ if(cur&&!confirmLeave()) return;
+ const sent=new Set(done.filter(r=>r.kind===kind).map(r=>String(r.box)));
+ view(`<h2>${kind==='tally'?'Which box?':'Transfers: which box?'}</h2>
+ <p class="mute">The box number is on the ballot box label and on the presiding officer's ballot paper account.</p>
+ <input id="flt" placeholder="Type a box number or place" inputmode="search">
+ <div id="bl" style="margin-top:10px"></div>
+ <button class="btn alt" id="other">Box not listed</button>`,'Choose box');
+ const draw=()=>{const f=$('#flt').value.toLowerCase(); $('#bl').innerHTML=BOXES.filter(b=>!f||String(b.box).includes(f)||b.place.toLowerCase().includes(f)).map(b=>`<button class="cb" style="width:100%;margin-bottom:6px;min-height:0" data-b="${b.box}"><b>Box ${b.box} · ${esc(b.place)}</b><small>${esc(b.district)}${sent.has(String(b.box))?' · <span class="pill">sent</span>':''}</small></button>`).join('')};
+ $('#flt').oninput=draw; draw();
+ $('#bl').onclick=e=>{const b=e.target.closest('[data-b]'); if(b) start(kind,b.dataset.b)};
+ $('#other').onclick=()=>{const v=prompt('Box number or name'); if(v) start(kind,v.trim())};
+}
+function confirmLeave(){return confirm('You have a box in progress. Start a new one and discard it?')}
+function start(kind,box){
+ const z={}; CANDS().forEach(c=>z[c.k]=0);
+ cur=kind==='tally'?{kind,box,mode:'tap',counts:z,spoilt:0,tapped:0,log:[],started:new Date().toISOString()}
+   :{kind,box,from:prof.me||'Sweeney',counts:{...z,_none:0},log:[],started:new Date().toISOString()};
+ save(); kind==='tally'?tally():transfer();
+}
+
+function tally(){
+ const c=cur; const cs=CANDS();
+ view(`<div class="seg"><button data-m="tap" aria-pressed="${c.mode==='tap'}">Tap each ballot</button><button data-m="type" aria-pressed="${c.mode==='type'}">Type totals</button></div>
+ <p style="margin:0 0 8px"><b>${esc(boxName(c.box))}</b><br><span class="mute" id="sum"></span></p>
+ <div id="body"></div>
+ <div class="row" style="margin-top:6px"><button class="btn alt" id="undo">Undo last</button><button class="btn gold" id="fin">Finish box</button></div>
+ <button class="btn alt" id="cancel" style="margin-top:18px">Discard this box</button>`,'Box '+c.box);
+ const sum=()=>{const t=Object.values(c.counts).reduce((a,b)=>a+b,0); const me=c.counts[prof.me||'Sweeney']||0; $('#sum').textContent=`${t} ballots · ${cname(prof.me||'Sweeney')} ${me} (${t?(100*me/t).toFixed(1):0}%) · spoilt ${c.spoilt}`; return t};
+ const body=()=>{
+  if(c.mode==='tap'){
+   $('#body').innerHTML=`<div class="grid">${cs.map(x=>`<button class="cb${x.k===(prof.me||'Sweeney')?' me':''}" data-k="${x.k}"><b>${esc(x.n)}</b><small>${esc(x.p||'')}</small><span class="n">${c.counts[x.k]||0}</span></button>`).join('')}<button class="cb" data-k="_spoilt"><b>Spoilt / blank</b><small>not counted</small><span class="n">${c.spoilt}</span></button></div><p class="mute" style="margin-top:8px">Tap the candidate marked 1 on each paper. Names are in ballot-paper order.</p>`;
+   $('#undo').classList.remove('hide');
+  } else {
+   $('#body').innerHTML=`<div class="card tot">${cs.map(x=>`<label for="t_${x.k}" style="margin:0">${esc(x.n)}</label><input id="t_${x.k}" data-k="${x.k}" type="number" inputmode="numeric" min="0" value="${c.counts[x.k]||''}">`).join('')}<label for="t__spoilt" style="margin:0">Spoilt / blank</label><input id="t__spoilt" data-k="_spoilt" type="number" inputmode="numeric" min="0" value="${c.spoilt||''}"></div><p class="mute">Use this if you tallied on paper and are typing up the totals.</p>`;
+   $('#undo').classList.add('hide');
+  } sum();};
+ body();
+ $('#app').querySelector('.seg').onclick=e=>{const b=e.target.closest('[data-m]'); if(!b)return; c.mode=b.dataset.m; save(); tally();};
+ $('#body').onclick=e=>{const b=e.target.closest('.cb'); if(!b)return; const k=b.dataset.k; if(k==='_spoilt')c.spoilt++; else c.counts[k]++; c.tapped++; c.log.push(k); save(); b.querySelector('.n').textContent=k==='_spoilt'?c.spoilt:c.counts[k]; b.classList.remove('flash'); void b.offsetWidth; b.classList.add('flash'); if(navigator.vibrate)navigator.vibrate(12); sum();};
+ $('#body').oninput=e=>{const i=e.target; if(!i.dataset.k)return; const v=Math.max(0,parseInt(i.value)||0); if(i.dataset.k==='_spoilt')c.spoilt=v; else c.counts[i.dataset.k]=v; save(); sum();};
+ $('#undo').onclick=()=>{const k=c.log.pop(); if(!k){toast('Nothing to undo');return;} if(k==='_spoilt')c.spoilt--; else c.counts[k]--; c.tapped--; save(); body(); toast('Removed one for '+(k==='_spoilt'?'spoilt':cname(k)));};
+ $('#fin').onclick=()=>{const t=sum(); if(!t){toast('No ballots yet');return;} if(!confirm(`Finish ${boxName(c.box)} with ${t} ballots?`))return;
+  const row={entry_id:uid(),box:c.box,place:(BOXES.find(b=>b.box==c.box)||{}).place||'',volunteer:prof.name,finished:new Date().toISOString(),method:c.mode,ballots:t,spoilt:c.spoilt,app_version:VERSION};
+  cs.forEach(x=>row['c_'+x.n]=c.counts[x.k]||0); row.parties=JSON.stringify(Object.fromEntries(cs.map(x=>[x.n,x.p||''])));
+  queue.push({kind:'tally',row}); done.push({kind:'tally',box:c.box,row}); cur=null; save(); flush(); sent(row,'tally');};
+ $('#cancel').onclick=()=>{if(confirm('Discard this box? The figures will be lost.')){cur=null;save();home();}};
+}
+
+function transfer(){
+ const c=cur; const cs=CANDS();
+ view(`<p style="margin:0 0 6px"><b>${esc(boxName(c.box))}</b></p>
+ <label for="from" style="margin-top:0">Ballots with a number 1 for</label>
+ <select id="from">${cs.map(x=>`<option value="${x.k}" ${x.k===c.from?'selected':''}>${esc(x.n)}</option>`).join('')}</select>
+ <p class="mute" style="margin-top:8px">For each of those papers, tap the candidate marked <b>2</b>. This shows where those votes would go if that candidate is eliminated or elected with a surplus.</p>
+ <p class="mute" id="sum"></p>
+ <div class="grid" id="body"></div>
+ <div class="row" style="margin-top:6px"><button class="btn alt" id="undo">Undo last</button><button class="btn gold" id="fin">Finish sample</button></div>
+ <button class="btn alt" id="cancel" style="margin-top:18px">Discard</button>`,'Transfers · Box '+c.box);
+ const sum=()=>{const t=Object.values(c.counts).reduce((a,b)=>a+b,0); $('#sum').textContent=`${t} papers sampled`; return t};
+ const body=()=>{$('#body').innerHTML=cs.filter(x=>x.k!==c.from).map(x=>`<button class="cb${x.k===(prof.me||'Sweeney')?' me':''}" data-k="${x.k}"><b>${esc(x.n)}</b><small>${esc(x.p||'')}</small><span class="n">${c.counts[x.k]||0}</span></button>`).join('')+`<button class="cb" data-k="_none"><b>No number 2</b><small>would not transfer</small><span class="n">${c.counts._none}</span></button>`; sum();};
+ body();
+ $('#from').onchange=e=>{if(c.log.length&&!confirm('Change candidate? This clears the papers sampled so far.')){e.target.value=c.from;return;} c.from=e.target.value; Object.keys(c.counts).forEach(k=>c.counts[k]=0); c.log=[]; save(); body();};
+ $('#body').onclick=e=>{const b=e.target.closest('.cb'); if(!b)return; const k=b.dataset.k; c.counts[k]++; c.log.push(k); save(); b.querySelector('.n').textContent=c.counts[k]; b.classList.remove('flash'); void b.offsetWidth; b.classList.add('flash'); if(navigator.vibrate)navigator.vibrate(12); sum();};
+ $('#undo').onclick=()=>{const k=c.log.pop(); if(!k)return toast('Nothing to undo'); c.counts[k]--; save(); body();};
+ $('#fin').onclick=()=>{const t=sum(); if(!t)return toast('No papers yet');
+  const row={entry_id:uid(),box:c.box,place:(BOXES.find(b=>b.box==c.box)||{}).place||'',volunteer:prof.name,finished:new Date().toISOString(),from:c.from,from_name:cname(c.from),papers:t,no_next:c.counts._none,app_version:VERSION};
+  cs.forEach(x=>{if(x.k!==c.from) row['to_'+x.n]=c.counts[x.k]||0});
+  queue.push({kind:'transfer',row}); done.push({kind:'transfer',box:c.box,row}); cur=null; save(); flush(); sent(row,'transfer');};
+ $('#cancel').onclick=()=>{if(confirm('Discard this sample?')){cur=null;save();home();}};
+}
+
+function rowText(row,kind){
+ if(kind==='tally'){const cs=CANDS().map(x=>[x.n,row['c_'+x.n]]).sort((a,b)=>b[1]-a[1]); return `TALLY ${boxName(row.box)} (${row.ballots} ballots, ${row.spoilt} spoilt) by ${row.volunteer}\n`+cs.filter(([n,v])=>v||/Sweeney/.test(n)).map(([n,v])=>`${n}: ${v}`).join('\n')+'\n(all others 0)';}
+ const cs=CANDS().filter(x=>row['to_'+x.n]!==undefined).map(x=>[x.n,row['to_'+x.n]]).sort((a,b)=>b[1]-a[1]); return `TRANSFERS ${boxName(row.box)}: ${row.papers} papers with 1 for ${row.from_name}, number 2 went to\n`+cs.filter(x=>x[1]).map(([n,v])=>`${n}: ${v}`).join('\n')+`\nNo number 2: ${row.no_next}`;
+}
+function csvOf(rows){if(!rows.length)return ''; const h=[...new Set(rows.flatMap(r=>Object.keys(r)))]; const q=v=>{v=String(v??'');return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}; return [h.join(','),...rows.map(r=>h.map(k=>q(r[k])).join(','))].join('\n');}
+function sent(row,kind){
+ view(`<h2>${kind==='tally'?'Box finished':'Sample finished'}</h2>
+ <div class="card"><pre style="white-space:pre-wrap;margin:0;font:15px/1.4 system-ui">${esc(rowText(row,kind))}</pre></div>
+ <p id="st" class="mute">${prof.sync?'Sending to the campaign sheet…':'Not connected to the campaign sheet: please share the figures below.'}</p>
+ <button class="btn alt" id="share">Share as a message</button>
+ <button class="btn" id="next">${kind==='tally'?'Tally the next box':'Another sample'}</button>
+ <button class="btn alt" id="home2">Home</button>`,'Done');
+ $('#share').onclick=async()=>{const t=rowText(row,kind); try{ if(navigator.share){const f=new File([csvOf([row])],`${kind}-box-${row.box}.csv`,{type:'text/csv'}); if(navigator.canShare&&navigator.canShare({files:[f]})) await navigator.share({text:t,files:[f]}); else await navigator.share({text:t});} else {await navigator.clipboard.writeText(t); toast('Copied');}}catch(e){}};
+ $('#next').onclick=()=>pickBox(kind); $('#home2').onclick=home;
+}
+async function flush(loud){
+ if(!prof.sync||!queue.length){if(loud&&!prof.sync)toast('Not connected: use Share instead');return;}
+ const groups={tally:[],transfer:[]}; queue.forEach(x=>groups[x.kind].push(x.row));
+ try{
+  for(const k of ['tally','transfer']) if(groups[k].length) await fetch(prof.sync,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body:JSON.stringify({type:k,rows:groups[k]})});
+  queue=[]; save(); const s=$('#st'); if(s)s.textContent='Sent to the campaign sheet.'; if(loud)toast('Sent');
+ }catch(e){const s=$('#st'); if(s)s.textContent='No signal: saved on this phone and will send automatically when you are back online.'; if(loud)toast('Still offline');}
+}
+window.addEventListener('online',()=>flush());
+setInterval(()=>flush(),60000);
+
+function history_(){
+ const rows=done.slice().reverse();
+ view(`<h2>Sent from this phone</h2>${rows.length?`<table><tr><th>Box</th><th>What</th><th class="n">Papers</th></tr>${rows.map(r=>`<tr><td>${esc(r.box)}</td><td>${r.kind==='tally'?'First preferences':'Transfers from '+esc(r.row.from_name)}</td><td class="n">${r.kind==='tally'?r.row.ballots:r.row.papers}</td></tr>`).join('')}</table>`:'<p class="mute">Nothing yet.</p>'}
+ <button class="btn alt" id="exp">Share all as a file</button><button class="btn alt" id="clr">Clear this list</button>`,'History');
+ $('#exp').onclick=async()=>{const t=csvOf(done.filter(r=>r.kind==='tally').map(r=>r.row))+'\n\n'+csvOf(done.filter(r=>r.kind==='transfer').map(r=>r.row)); const f=new File([t],'tallies.csv',{type:'text/csv'}); try{ if(navigator.canShare&&navigator.canShare({files:[f]})) await navigator.share({files:[f]}); else {const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download='tallies.csv';a.click();}}catch(e){}};
+ $('#clr').onclick=()=>{if(queue.length)return toast('Some figures have not been sent yet'); if(confirm('Clear the list on this phone? Figures already sent are safe in the sheet.')){done=[];save();history_();}};
+}
+
+function guide(){
+ view(`<h2>How tallying works</h2>
+ <div class="card"><h3 style="margin-top:0">Where you stand</h3><p>Tally volunteers stand at the barrier while the count staff open each box and turn the papers face up to check them. Watch the papers from one box at a time and tap the number 1 on each.</p>
+ <h3>Accuracy</h3><p>You won't catch every paper, and that's fine. The count team compares your total with the box size, and percentages matter more than exact numbers. If you miss a stretch, carry on: don't guess.</p>
+ <h3>Transfers</h3><p>When there are spare volunteers, use <b>Track transfers</b> on boxes where Mary T is strong, or on candidates likely to be eliminated early. Tap the number 2 on each paper with a 1 for the chosen candidate. A sample of 50 to 100 papers is plenty.</p>
+ <h3>Conduct</h3><p>Be courteous to count staff and other parties' tallymen. Never touch ballot papers, and follow the returning officer's instructions at all times. Don't share figures publicly: send them only to the count coordinator.</p>
+ <h3>Small boxes</h3><p>Very small boxes can identify how individual people voted. If the count team asks you not to record a box, don't.</p></div>`,'Guide');
+}
+
+function settings(){
+ view(`<h2>Settings</h2>
+ <div class="card"><label for="nm" style="margin-top:0">Your name</label><input id="nm" value="${esc(prof.name)}">
+ <label for="sy">Campaign sheet link</label><input id="sy" type="url" value="${esc(prof.sync)}" placeholder="https://script.google.com/…">
+ <p class="mute" style="margin-top:6px">Usually set for you by the app link from the coordinator.</p>
+ <label for="me">Highlight candidate</label><select id="me">${CANDS().map(x=>`<option value="${x.k}" ${x.k===prof.me?'selected':''}>${esc(x.n)}</option>`).join('')}</select>
+ <label for="cl">Candidates on the ballot (one per line: Name | Party)</label>
+ <textarea id="cl">${esc(CANDS().map(c=>c.n+' | '+(c.p||'')).join('\n'))}</textarea>
+ <p class="mute" style="margin-top:6px">Already set to the 2024 Letterkenny ballot. For 2029, the coordinator will send a link with the new names, or paste them here in ballot-paper order.</p>
+ <button class="btn" id="sv">Save</button><button class="btn alt" id="rs">Reset candidates to 2024</button></div>`,'Settings');
+ $('#sv').onclick=()=>{prof.name=$('#nm').value.trim()||prof.name; const u=$('#sy').value.trim(); prof.sync=/^https:\/\//.test(u)?u:'';
+  const lines=$('#cl').value.split('\n').map(l=>l.trim()).filter(Boolean); const cs=lines.map(l=>{const [n,p]=l.split('|').map(x=>x.trim()); const old=CANDS0.find(c=>c.n===n); return {k:old?old.k:n.split(' ').pop().replace(/[^A-Za-z]/g,'')+(Math.random()*100|0),n,p:p||''};});
+  const same=cs.length===CANDS0.length&&cs.every((c,i)=>c.n===CANDS0[i].n); prof.cands=same?null:cs;
+  prof.me=$('#me').value; if(!CANDS().some(c=>c.k===prof.me)) prof.me=(CANDS().find(c=>/Sweeney/.test(c.n))||CANDS()[0]).k;
+  LS.set('mtt-prof',prof); toast('Saved'); home();};
+ $('#rs').onclick=()=>{prof.cands=null; prof.me='Sweeney'; LS.set('mtt-prof',prof); settings();};
+}
+if(q.get('cands')){try{prof.cands=JSON.parse(decodeURIComponent(escape(atob(q.get('cands'))))); LS.set('mtt-prof',prof);}catch(e){}}
+home();
+if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>

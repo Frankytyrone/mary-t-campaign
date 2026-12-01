@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#00703c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Canvass">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" href="icons/icon-192.png">
+<title>Mary T Canvass</title>
+<style>
+/* VOICE everyday tool, used one-handed on a doorstep in wind and rain
+   IDEA a tally clicker: big, tactile buttons with counts on them
+   PICTURE the live tally grid for the current street
+   COLOUR Donegal green #00703c, gold #ffcd00, white, ink #0f1a14
+   TYPE system UI, large and bold
+   LAYOUT one column, sticky top bar, thumb-reach buttons at the bottom of each screen */
+:root{color-scheme:light dark;--bg:light-dark(#f4f7f5,#0b140f);--card:light-dark(#fff,#13211a);--ink:light-dark(#0f1a14,#eef3ef);--mute:light-dark(#56635b,#9fb0a5);--line:light-dark(#d7e0da,#26382e);--g:#00703c;--gold:#ffcd00}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{position:sticky;top:0;z-index:5;background:var(--g);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 16px 12px;display:flex;align-items:center;gap:10px}
+header h1{font-size:19px;margin:0;flex:1;font-weight:800}
+header button{all:unset;cursor:pointer;font-size:15px;padding:8px 10px;border-radius:8px;background:rgba(255,255,255,.15)}
+main{padding:16px 16px calc(28px + env(safe-area-inset-bottom));max-width:620px;margin:0 auto}
+h2{font-size:24px;margin:6px 0 10px;font-weight:800;line-height:1.15}
+h3{font-size:18px;margin:18px 0 8px}
+p{margin:0 0 12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+.mute{color:var(--mute);font-size:15px}
+label{display:block;font-weight:600;margin:12px 0 6px}
+input[type=text],input[type=tel],input[type=email],input[type=url],select,textarea{width:100%;font:17px system-ui,sans-serif;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);min-height:48px}
+textarea{min-height:80px}
+.btn{display:block;width:100%;font:700 18px system-ui,sans-serif;min-height:56px;border-radius:12px;border:0;background:var(--g);color:#fff;cursor:pointer;margin-top:12px}
+.btn.alt{background:var(--card);color:var(--g);border:2px solid var(--g)}
+.btn.gold{background:var(--gold);color:#1a1400}
+.btn.small{min-height:44px;font-size:16px;display:inline-block;width:auto;padding:0 16px;margin:6px 6px 0 0}
+.btn:disabled{opacity:.5}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tap{border:0;border-radius:16px;min-height:96px;font:800 18px system-ui,sans-serif;color:#fff;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;touch-action:manipulation;user-select:none}
+.tap b{font-size:32px;line-height:1}
+.tap:active{transform:scale(.97)}
+.t-sup{background:#00703c}.t-lean{background:#3f9e6b}.t-und{background:#ffcd00;color:#1a1400}.t-aga{background:#6b7770}.t-nh{background:var(--card);color:var(--ink);border:2px solid var(--line)}.t-no2{background:#1d4ed8}
+.row{display:flex;gap:10px;align-items:center;justify-content:space-between}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:10px 14px;font:600 15px system-ui,sans-serif;cursor:pointer;min-height:44px}
+.chip b{color:var(--g);margin-left:4px}
+.tag{display:inline-block;font:700 12px system-ui;padding:2px 8px;border-radius:99px;background:#d6eadf;color:#0f1a14;margin-right:6px}
+.tag.P2{background:var(--gold)}.tag.P3{background:#f3c9c4}
+.list button{display:block;width:100%;text-align:left;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:8px;font:600 17px system-ui,sans-serif;cursor:pointer;min-height:56px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
+.stats div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 4px}
+.stats b{display:block;font-size:24px}
+.stats span{font-size:13px;color:var(--mute)}
+table{width:100%;border-collapse:collapse;font-size:15px}td,th{padding:8px 4px;border-bottom:1px solid var(--line);text-align:left}td.n{text-align:right}
+.banner{background:#fff4c2;color:#3d3000;border-radius:12px;padding:12px;margin-bottom:12px;font-size:15px}
+.ok{background:#d6eadf;color:#0f1a14}
+.hide{display:none}
+@media (prefers-reduced-motion:reduce){.tap:active{transform:none}}
+</style>
+</head>
+<body>
+<header><h1 id="ttl">Mary T Canvass</h1><button id="homeB" aria-label="Home">Home</button></header>
+<main id="app" aria-live="polite"></main>
+<script id="boxes" type="application/json">[{"box": 63, "place": "Balleeghan – Magherabeg N.S.", "district": "Balleeghan – MC"}, {"box": 64, "place": "Churchill/Glendowan – Stramore N.S.", "district": "Gleann Domhain – JF"}, {"box": 65, "place": "Glenmaquin N.S.", "district": "Glenmaquin – MY"}, {"box": 66, "place": "Glenswilly N.S.", "district": "Glenswilly – KL"}, {"box": 67, "place": "Glenswilly N.S.", "district": "Glenswilly – KL"}, {"box": 68, "place": "Illistrin N.S.", "district": "Illistrin – JZ"}, {"box": 69, "place": "Illistrin N.S.", "district": "Illistrin – JZ"}, {"box": 70, "place": "Letterkenny – Public Services Centre", "district": "Ballymacool/Doon/Glencar – RU-MT"}, {"box": 71, "place": "Letterkenny – Public Services Centre", "district": "Ballymacool/Doon/Glencar – RU-MT"}, {"box": 72, "place": "Letterkenny – Public Services Centre", "district": "Letterkenny Rural Mountain Top – PE"}, {"box": 73, "place": "Letterkenny – Ballyraine N.S.", "district": "Letterkenny Town/Ballyraine – NB"}, {"box": 74, "place": "Letterkenny – Ballyraine N.S.", "district": "Letterkenny Town/Ballyraine – NB"}, {"box": 75, "place": "Letterkenny – Ballyraine N.S.", "district": "Letterkenny Town/Ballyraine – NB"}, {"box": 76, "place": "Letterkenny – Ballyraine N.S.", "district": "Letterkenny Town/Magheranan – PC"}, {"box": 77, "place": "Letterkenny – Ballyraine N.S.", "district": "Letterkenny Town/Magheranan – PC"}, {"box": 78, "place": "Letterkenny – Ballyraine N.S.", "district": "Letterkenny Town/Bunnagee – PD"}, {"box": 79, "place": "Letterkenny – Old Courthouse (Justice Walsh Rd)", "district": "Letterkenny Central No. 3 – NH"}, {"box": 80, "place": "Letterkenny – Old Courthouse (Justice Walsh Rd)", "district": "Letterkenny Central No. 3 – NH"}, {"box": 81, "place": "Letterkenny – Scoil Mhuire gan Smál (Sentry Hill)", "district": "Letterkenny Central No. 1 – NC"}, {"box": 82, "place": "Letterkenny – Scoil Mhuire gan Smál (Sentry Hill)", "district": "Letterkenny Town/Glencar – ND"}, {"box": 83, "place": "Letterkenny – Scoil Mhuire gan Smál (Sentry Hill)", "district": "Letterkenny Town/Glencar – ND"}, {"box": 84, "place": "Letterkenny – Scoil Mhuire gan Smál (Sentry Hill)", "district": "Letterkenny Town/Glencar – ND"}, {"box": 85, "place": "Letterkenny – Scoil Mhuire gan Smál (Sentry Hill)", "district": "Letterkenny Town/Glencar – ND"}, {"box": 86, "place": "Letterkenny – Scoil Mhuire gan Smál (Sentry Hill)", "district": "Letterkenny Town/Glencar – ND"}, {"box": 87, "place": "Letterkenny – Boys/Girls N.S. (Back Road)", "district": "Letterkenny Central No. 2 – NE"}, {"box": 88, "place": "Letterkenny – Boys/Girls N.S. (Back Road)", "district": "Letterkenny/Ballymacool/Oldtown – NF"}, {"box": 89, "place": "Letterkenny – Boys/Girls N.S. (Back Road)", "district": "Letterkenny/Ballymacool/Oldtown – NF"}, {"box": 90, "place": "Letterkenny – Boys/Girls N.S. (Back Road)", "district": "Letterkenny/Ballymacool/Oldtown – NF"}, {"box": 91, "place": "Letterkenny – Boys/Girls N.S. (Back Road)", "district": "Letterkenny/Ballymacool/Oldtown – NF"}, {"box": 92, "place": "Letterkenny – Sports Hall (St Conal's Church)", "district": "Letterkenny Town/Windyhall – NG"}, {"box": 93, "place": "Letterkenny – Sports Hall (St Conal's Church)", "district": "Letterkenny Town/Windyhall – NG"}, {"box": 94, "place": "Letterkenny – Sports Hall (St Conal's Church)", "district": "Letterkenny Town/Windyhall – NG"}, {"box": 95, "place": "Lurgybrack N.S.", "district": "Lurgybrack – NO"}, {"box": 96, "place": "Lurgybrack N.S.", "district": "Lurgybrack – NO"}, {"box": 97, "place": "Manorcunningham – Orange Hall", "district": "Manorcunningham – NP"}, {"box": 98, "place": "Ray N.S.", "district": "Ray/Labbadish – NT"}, {"box": 99, "place": "Ray N.S.", "district": "Ray/Labbadish – NT"}, {"box": 100, "place": "Trenta N.S.", "district": "Edenacarnan/Trenta – JS"}, {"box": 101, "place": "Trenta N.S.", "district": "Edenacarnan/Trenta – JS"}, {"box": 102, "place": "Woodlands N.S.", "district": "Woodlands – NZ"}, {"box": 103, "place": "Woodlands N.S.", "district": "Woodlands – NZ"}, {"box": 104, "place": "Woodlands N.S.", "district": "Woodlands – NZ"}, {"box": 105, "place": "Woodlands N.S.", "district": "Woodlands – NZ"}]</script>
+<script>
+{
+const VER='1.0';
+const BOXES=JSON.parse(document.getElementById('boxes').textContent);
+const ISSUES=[['housing','Housing'],['health','Hospital / health'],['mica','Mica / blocks'],['transport','Roads / buses'],['cost','Cost of living'],['water','Water'],['other','Other']];
+const OUT=[['sup','Supporter','t-sup'],['lean','Leaning to us','t-lean'],['und','Undecided','t-und'],['aga','Not for us','t-aga'],['nh','Not home','t-nh'],['no2','No. 2 pledged','t-no2']];
+const $=s=>document.querySelector(s); const app=$('#app');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
+const store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+let prof=load('mtc-prof',{name:'',phone:'',sync:'',org:''});
+let sess=load('mtc-sessions',[]);
+let cur=load('mtc-cur',null);
+let cbs=load('mtc-callbacks',[]);
+const q=new URLSearchParams(location.search); if(q.get('sync')){prof.sync=q.get('sync'); store('mtc-prof',prof);} if(q.get('org')){prof.org=q.get('org'); store('mtc-prof',prof);}
+const places=[...new Set(BOXES.map(b=>b.place))];
+const today=()=>new Date().toISOString().slice(0,10);
+const hm=d=>new Date(d).toLocaleTimeString('en-IE',{hour:'2-digit',minute:'2-digit'});
+const doors=s=>OUT.filter(o=>o[0]!=='no2').reduce((a,o)=>a+(s.c[o[0]]||0),0);
+function vib(){try{navigator.vibrate&&navigator.vibrate(15)}catch(e){}}
+
+function view(fn){app.innerHTML=''; fn(); window.scrollTo(0,0);}
+$('#homeB').addEventListener('click',()=>{ if(cur) return go('session'); go('home'); });
+function go(v){ ({setup,home,pick,session,summary,send,history,guide,settings,callback})[v](); }
+
+function setup(){view(()=>{ $('#ttl').textContent='Welcome';
+ app.innerHTML=`<h2>Welcome to the canvass app</h2><p>This app records the results of door-to-door canvassing for Mary T Sweeney's campaign. It works offline, so you can use it anywhere, and it keeps your results on this phone until you send them.</p>
+ <div class="card"><label for="nm">Your name</label><input type="text" id="nm" autocomplete="name" value="${esc(prof.name)}" placeholder="e.g. Sinéad Gallagher">
+ <label for="ph">Your phone (optional)</label><input type="tel" id="ph" autocomplete="tel" value="${esc(prof.phone)}" placeholder="So the organiser can contact you">
+ <button class="btn" id="go">Continue</button></div>
+ <p class="mute">Your name is attached to the results you send so the organiser knows who covered each area. Please never record voters' names or opinions, except a call-back request the voter has agreed to.</p>`;
+ $('#go').addEventListener('click',()=>{const n=$('#nm').value.trim(); if(!n){$('#nm').focus(); return;} prof.name=n.slice(0,60); prof.phone=$('#ph').value.trim().slice(0,30); store('mtc-prof',prof); go('home');});
+});}
+
+function home(){ if(!prof.name) return setup(); view(()=>{ $('#ttl').textContent='Mary T Canvass';
+ const t=sess.filter(s=>s.date===today()); const unsent=sess.filter(s=>!s.sent).length+cbs.filter(c=>!c.sent).length;
+ const sum=k=>t.reduce((a,s)=>a+(s.c[k]||0),0);
+ app.innerHTML=`<h2>Hello, ${esc(prof.name.split(' ')[0])}</h2>
+ ${unsent?`<div class="banner"><b>${unsent} result${unsent>1?'s':''} not yet sent.</b> Please send them to the organiser when you finish.</div>`:''}
+ <button class="btn" id="start">Start canvassing</button>
+ <h3>Today</h3><div class="stats"><div><b>${t.reduce((a,s)=>a+doors(s),0)}</b><span>doors</span></div><div><b>${sum('sup')+sum('lean')}</b><span>supporters &amp; leaning</span></div><div><b>${sum('no2')}</b><span>No. 2 pledges</span></div></div>
+ <button class="btn ${unsent?'gold':'alt'}" id="send">Send results${unsent?` (${unsent})`:''}</button>
+ <button class="btn alt" id="hist">My canvass history</button>
+ <button class="btn alt" id="guide">Door guide &amp; rules</button>
+ <button class="btn alt" id="set">Settings</button>
+ <p class="mute" style="margin-top:16px">Install this app: on iPhone, tap Share then "Add to Home Screen". On Android, tap the menu then "Install app" or "Add to Home screen".</p>`;
+ $('#start').onclick=()=>go('pick'); $('#send').onclick=()=>go('send'); $('#hist').onclick=()=>go('history'); $('#guide').onclick=()=>go('guide'); $('#set').onclick=()=>go('settings');
+});}
+
+let pickPlace=null;
+function pick(){view(()=>{ $('#ttl').textContent='Choose area';
+ if(!pickPlace){ app.innerHTML=`<h2>Where are you canvassing?</h2><p class="mute">Choose the polling place for the streets you're covering. If you're not sure, the organiser will have told you; otherwise choose the nearest school or hall.</p><div class="list">`+
+  places.map(p=>{const bs=BOXES.filter(b=>b.place===p); return `<button data-p="${esc(p)}">${esc(p)}<br><span class="mute">${bs.length} ballot box${bs.length>1?'es':''}</span></button>`}).join('')+`</div><p class="mute">Your organiser will tell you which areas to cover first.</p>`;
+  app.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{pickPlace=b.dataset.p; pick();}); return; }
+ const bs=BOXES.filter(b=>b.place===pickPlace); const recent=[...new Set(sess.filter(s=>s.place===pickPlace&&s.street).map(s=>s.street))].slice(0,6);
+ app.innerHTML=`<h2>${esc(pickPlace)}</h2>
+ <div class="card"><label for="bx">Ballot box (by register numbers)</label><select id="bx"><option value="">Not sure</option>${bs.map(b=>`<option value="${b.box}">Box ${b.box} · ${esc(b.district)}</option>`).join('')}</select>
+ <label for="st">Street or estate</label><input type="text" id="st" list="stl" placeholder="e.g. Ard na Rí" autocomplete="off"><datalist id="stl">${recent.map(r=>`<option value="${esc(r)}">`).join('')}</datalist>
+ <button class="btn" id="begin">Begin</button><button class="btn alt" id="back">Choose a different area</button></div>`;
+ $('#back').onclick=()=>{pickPlace=null; pick();};
+ $('#begin').onclick=()=>{ const box=$('#bx').value; cur={id:'s'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),canvasser:prof.name,date:today(),start:new Date().toISOString(),end:null,box:box?+box:'',place:pickPlace,street:$('#st').value.trim().slice(0,80),c:{},iss:{},leaf:0,notes:'',log:[]}; store('mtc-cur',cur); pickPlace=null; go('session'); };
+});}
+
+function session(){ if(!cur) return home(); view(()=>{ $('#ttl').textContent='Canvassing';
+ app.innerHTML=`<div class="row"><div><b>${esc(cur.street||'Street not named')}</b><br><span class="mute">${esc(cur.place)}${cur.box?' · box '+cur.box:''} · since ${hm(cur.start)}</span></div><div style="text-align:right"><b id="dc" style="font-size:26px">${doors(cur)}</b><br><span class="mute">doors</span></div></div>
+ <p class="mute" style="margin-top:10px">Tap once for each door.</p>
+ <div class="grid">${OUT.map(o=>`<button class="tap ${o[2]}" data-o="${o[0]}"><b>${cur.c[o[0]]||0}</b>${o[1]}</button>`).join('')}</div>
+ <div class="row" style="margin-top:12px"><button class="btn small alt" id="leaf">Leaflet left: <span id="lc">${cur.leaf}</span></button><button class="btn small alt" id="undo">Undo last</button></div>
+ <h3>Issues raised</h3><div class="chips">${ISSUES.map(i=>`<button class="chip" data-i="${i[0]}">${i[1]}<b>${cur.iss[i[0]]||''}</b></button>`).join('')}</div>
+ <label for="nt">Notes for the campaign (no voter names)</label><textarea id="nt" placeholder="e.g. Several mentioned the town bus route">${esc(cur.notes)}</textarea>
+ <button class="btn alt" id="cb">Voter would like Mary T to contact them</button>
+ <button class="btn gold" id="fin">Finish this street</button>`;
+ const save=()=>store('mtc-cur',cur);
+ app.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{const k=b.dataset.o; cur.c[k]=(cur.c[k]||0)+1; cur.log.push(['o',k]); b.querySelector('b').textContent=cur.c[k]; $('#dc').textContent=doors(cur); vib(); save();});
+ app.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{const k=b.dataset.i; cur.iss[k]=(cur.iss[k]||0)+1; cur.log.push(['i',k]); b.querySelector('b').textContent=cur.iss[k]; vib(); save();});
+ $('#leaf').onclick=()=>{cur.leaf++; cur.log.push(['l']); $('#lc').textContent=cur.leaf; vib(); save();};
+ $('#undo').onclick=()=>{const l=cur.log.pop(); if(!l) return; if(l[0]==='o') cur.c[l[1]]=Math.max(0,(cur.c[l[1]]||0)-1); if(l[0]==='i') cur.iss[l[1]]=Math.max(0,(cur.iss[l[1]]||0)-1); if(l[0]==='l') cur.leaf=Math.max(0,cur.leaf-1); save(); session();};
+ $('#nt').addEventListener('input',e=>{cur.notes=e.target.value.slice(0,500); save();});
+ $('#cb').onclick=()=>go('callback');
+ $('#fin').onclick=()=>{ if(!doors(cur)&&!cur.leaf){ if(!confirmInline('Nothing recorded on this street. Discard it?')) return; cur=null; store('mtc-cur',null); return go('home'); } cur.end=new Date().toISOString(); delete cur.log; sess.push(cur); store('mtc-sessions',sess); const done=cur; cur=null; store('mtc-cur',null); summary(done); };
+});}
+let confirmArm=false;
+function confirmInline(msg){ if(confirmArm){confirmArm=false; return true;} confirmArm=true; const f=$('#fin'); f.textContent='Tap again to discard'; setTimeout(()=>{confirmArm=false; if(f.isConnected) f.textContent='Finish this street';},3000); return false; }
+
+function summary(s){view(()=>{ $('#ttl').textContent='Street finished';
+ s=s||sess[sess.length-1];
+ app.innerHTML=`<h2>Well done</h2><p>${esc(s.street||'Street')} · ${esc(s.place)}</p>
+ <div class="stats"><div><b>${doors(s)}</b><span>doors</span></div><div><b>${(s.c.sup||0)+(s.c.lean||0)}</b><span>supporters &amp; leaning</span></div><div><b>${s.c.no2||0}</b><span>No. 2 pledges</span></div></div>
+ <div class="card" style="margin-top:12px"><table>${OUT.map(o=>`<tr><td>${o[1]}</td><td class="n">${s.c[o[0]]||0}</td></tr>`).join('')}<tr><td>Leaflets left</td><td class="n">${s.leaf}</td></tr></table></div>
+ <button class="btn" id="next">Start the next street</button><button class="btn gold" id="send">Send results now</button><button class="btn alt" id="home">Back to home</button>`;
+ $('#next').onclick=()=>{pickPlace=s.place; go('pick');}; $('#send').onclick=()=>go('send'); $('#home').onclick=()=>go('home');
+});}
+
+function callback(){view(()=>{ $('#ttl').textContent='Contact request';
+ app.innerHTML=`<h2>Contact request</h2><p>Use this only if the voter asks Mary T to contact them and agrees to share their details.</p>
+ <div class="card"><label for="cn">Name</label><input type="text" id="cn" autocomplete="off">
+ <label for="cp">Phone or email</label><input type="text" id="cp" autocomplete="off">
+ <label for="cw">What it's about</label><textarea id="cw" placeholder="e.g. Repairs to council house"></textarea>
+ <label style="display:flex;gap:10px;align-items:flex-start;font-weight:400"><input type="checkbox" id="cc" style="width:24px;height:24px;flex:none"> The voter agreed that their details can be passed to Mary T Sweeney's campaign for this purpose only.</label>
+ <button class="btn" id="cs">Save request</button><button class="btn alt" id="cx">Cancel</button><p class="mute" id="cm"></p></div>`;
+ $('#cx').onclick=()=>go('session');
+ $('#cs').onclick=()=>{ if(!$('#cc').checked){$('#cm').textContent='Please confirm the voter agreed.'; return;} const n=$('#cn').value.trim(), c=$('#cp').value.trim(); if(!n||!c){$('#cm').textContent='Please add a name and a phone number or email.'; return;}
+  cbs.push({id:'c'+Date.now().toString(36),date:today(),canvasser:prof.name,place:cur?cur.place:'',street:cur?cur.street:'',name:n.slice(0,80),contact:c.slice(0,80),about:$('#cw').value.trim().slice(0,300),sent:false}); store('mtc-callbacks',cbs); go(cur?'session':'home'); };
+});}
+
+const COLS=['session_id','canvasser','date','start','end','box','polling_place','street','doors','supporter','leaning','undecided','against','not_home','no2_pledged','leaflets',...ISSUES.map(i=>'issue_'+i[0]),'notes','app_version'];
+const cell=v=>{v=String(v??''); return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;};
+const rowOf=s=>[s.id,s.canvasser,s.date,s.start,s.end,s.box,s.place,s.street,doors(s),s.c.sup||0,s.c.lean||0,s.c.und||0,s.c.aga||0,s.c.nh||0,s.c.no2||0,s.leaf,...ISSUES.map(i=>s.iss[i[0]]||0),s.notes,VER];
+function csvOf(list){return COLS.join(',')+'\n'+list.map(s=>rowOf(s).map(cell).join(',')).join('\n');}
+function textOf(list,cl){const d=list.reduce((a,s)=>a+doors(s),0), su=list.reduce((a,s)=>a+(s.c.sup||0)+(s.c.lean||0),0), n2=list.reduce((a,s)=>a+(s.c.no2||0),0);
+ let t=`Canvass results from ${prof.name}${prof.phone?' ('+prof.phone+')':''}\n${list.length} street(s): ${d} doors, ${su} supporters/leaning, ${n2} No. 2 pledges.\n`;
+ list.forEach(s=>t+=`• ${s.date} ${s.place}${s.box?' box '+s.box:''}${s.street?', '+s.street:''}: ${doors(s)} doors, ${s.c.sup||0} sup, ${s.c.lean||0} lean, ${s.c.und||0} und, ${s.c.aga||0} against, ${s.c.nh||0} not home, ${s.c.no2||0} No.2\n`);
+ if(cl.length){t+=`\nCONTACT REQUESTS (voter consented):\n`; cl.forEach(c=>t+=`• ${c.name}, ${c.contact}: ${c.about} (${c.place}${c.street?', '+c.street:''})\n`);}
+ return t;}
+
+function send(){view(()=>{ $('#ttl').textContent='Send results';
+ const un=sess.filter(s=>!s.sent), uc=cbs.filter(c=>!c.sent);
+ app.innerHTML=`<h2>Send results to the organiser</h2>
+ ${!un.length&&!uc.length?'<div class="banner ok">Everything has been sent. Thank you.</div>':`<p>${un.length} street(s) and ${uc.length} contact request(s) ready to send.</p>`}
+ <button class="btn" id="share" ${!un.length&&!uc.length?'disabled':''}>Share by WhatsApp, email or text</button>
+ ${prof.sync?`<button class="btn gold" id="sync" ${!un.length&&!uc.length?'disabled':''}>Send to the campaign sheet</button>`:''}
+ <button class="btn alt" id="copy" ${!un.length&&!uc.length?'disabled':''}>Copy as text</button>
+ <button class="btn alt" id="mark" ${!un.length&&!uc.length?'disabled':''}>I've sent these. Mark as sent</button>
+ <p class="mute" id="msg"></p>
+ <p class="mute">Sharing attaches a results file (CSV) for the organiser to load into the campaign room, plus a short summary. Once results are marked as sent, contact requests are deleted from this phone.</p>`;
+ const msg=t=>$('#msg').textContent=t;
+ const done=()=>{un.forEach(s=>s.sent=true); store('mtc-sessions',sess); cbs=cbs.filter(c=>!uc.includes(c)); store('mtc-callbacks',cbs); msg('Marked as sent. Thank you.'); setTimeout(()=>go('send'),900);};
+ if($('#share')) $('#share').onclick=async()=>{ const text=textOf(un,uc); const file=new File([csvOf(un)],`canvass_${prof.name.replace(/\W+/g,'_')}_${today()}.csv`,{type:'text/csv'});
+  try{ if(navigator.canShare&&navigator.canShare({files:[file]})){ await navigator.share({files:[file],text,title:'Canvass results'}); } else if(navigator.share){ await navigator.share({text:text+'\n\n'+csvOf(un),title:'Canvass results'}); } else { throw new Error('noshare'); } msg('Shared. If it went through, tap "Mark as sent".'); }
+  catch(e){ if(e&&e.name==='AbortError'){msg('Not shared.'); return;} try{ await navigator.clipboard.writeText(text+'\n\n'+csvOf(un)); msg('Sharing is not available here, so the results were copied. Paste them into a message to the organiser.'); }catch(x){ msg('Sharing is not available on this device. Use "Copy as text".'); } } };
+ if($('#copy')) $('#copy').onclick=async()=>{ try{ await navigator.clipboard.writeText(textOf(un,uc)+'\n\n'+csvOf(un)); msg('Copied. Paste into a message to the organiser, then tap "Mark as sent".'); }catch(e){ msg('Copy failed. Please try "Share".'); } };
+ if($('#sync')) $('#sync').onclick=async()=>{ msg('Sending…'); try{ for(const s of un){ await fetch(prof.sync,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body:JSON.stringify({type:'session',row:Object.fromEntries(COLS.map((c,i)=>[c,rowOf(s)[i]]))})}); } for(const c of uc){ await fetch(prof.sync,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body:JSON.stringify({type:'callback',row:c})}); } done(); }catch(e){ msg('Could not reach the campaign sheet. Check your signal and try again, or use Share.'); } };
+ if($('#mark')) $('#mark').onclick=done;
+});}
+
+function history(){view(()=>{ $('#ttl').textContent='History';
+ const by={}; sess.forEach(s=>{(by[s.date]=by[s.date]||[]).push(s)});
+ const days=Object.keys(by).sort().reverse();
+ app.innerHTML=`<h2>My canvass history</h2><div class="stats"><div><b>${sess.reduce((a,s)=>a+doors(s),0)}</b><span>doors in total</span></div><div><b>${sess.length}</b><span>streets</span></div><div><b>${days.length}</b><span>days out</span></div></div>`+
+  (days.length?days.map(d=>`<h3>${new Date(d).toLocaleDateString('en-IE',{weekday:'long',day:'numeric',month:'long'})}</h3><div class="card"><table>${by[d].map(s=>`<tr><td>${esc(s.street||'Street')}<br><span class="mute">${esc(s.place)}${s.box?' · box '+s.box:''}${s.sent?'':' · not sent'}</span></td><td class="n">${doors(s)} doors<br><span class="mute">${(s.c.sup||0)+(s.c.lean||0)} sup.</span></td></tr>`).join('')}</table></div>`).join(''):'<p class="mute" style="margin-top:12px">No canvassing recorded yet.</p>')+
+  `<button class="btn alt" id="clr">Remove sent results from this phone</button><p class="mute" id="m"></p>`;
+ $('#clr').onclick=()=>{const n=sess.filter(s=>s.sent).length; sess=sess.filter(s=>!s.sent); store('mtc-sessions',sess); $('#m').textContent=n+' sent result(s) removed.'; setTimeout(()=>go('history'),800);};
+});}
+
+function guide(){view(()=>{ $('#ttl').textContent='Door guide';
+ app.innerHTML=`<h2>Door guide</h2>
+ <div class="card"><h3 style="margin-top:0">At the door</h3><p>"Hello, my name is ${esc(prof.name.split(' ')[0]||'…')}. I'm calling on behalf of Mary T Sweeney, who's standing for Donegal County Council in Letterkenny. Is there anything that matters to you locally that you'd like Mary T to know about?"</p>
+ <p>Listen, and note the issue using the issue buttons. Then: "Can Mary T count on your Number 1?"</p>
+ <p>If not: <b>"Would you consider giving her your Number 2?"</b> Second preferences decide the last seat, so this matters.</p>
+ <p>Always thank people, whatever their answer.</p></div>
+ <div class="card"><h3 style="margin-top:0">Recording</h3><p><b>Supporter</b>: will give a No. 1. <b>Leaning</b>: probably, but not certain. <b>Undecided</b>: open to it. <b>Not for us</b>: clearly voting elsewhere. <b>Not home</b>: no answer (leave a leaflet). <b>No. 2 pledged</b>: will give a second preference. Tap it as well as their main answer.</p></div>
+ <div class="card"><h3 style="margin-top:0">Rules</h3><p>Never record a voter's name, house number or opinion. The only exception is a contact request the voter has agreed to.</p><p>Canvass in pairs where possible, carry ID, and finish by 9pm. Never enter a house.</p><p>If someone asks to be left alone, thank them and move on.</p></div>
+ <div class="card"><h3 style="margin-top:0">On polling day</h3><p>Call back to supporters you recorded in your streets and remind them to vote. Polls are usually open 7am to 10pm.</p></div>`;
+});}
+
+function settings(){view(()=>{ $('#ttl').textContent='Settings';
+ app.innerHTML=`<h2>Settings</h2><div class="card"><label for="nm">Your name</label><input type="text" id="nm" value="${esc(prof.name)}"><label for="ph">Your phone</label><input type="tel" id="ph" value="${esc(prof.phone)}">
+ <label for="sy">Campaign sheet link (from the organiser, optional)</label><input type="url" id="sy" value="${esc(prof.sync)}" placeholder="https://script.google.com/…">
+ <button class="btn" id="sv">Save</button><p class="mute" id="m"></p></div>
+ <div class="card"><p class="mute">App version ${VER}. Results stay on this phone until you send them. To remove everything, clear this app's data in your browser settings.</p></div>`;
+ $('#sv').onclick=()=>{prof.name=$('#nm').value.trim().slice(0,60)||prof.name; prof.phone=$('#ph').value.trim().slice(0,30); const u=$('#sy').value.trim(); prof.sync=/^https:\/\//.test(u)?u:''; store('mtc-prof',prof); $('#m').textContent='Saved.';};
+});}
+
+if('serviceWorker' in navigator && location.protocol==='https:'){ navigator.serviceWorker.register('sw.js').catch(()=>{}); }
+if(cur) go('session'); else go('home');
+}
+</script>
+</body>
+</html>

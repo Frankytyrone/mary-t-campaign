@@ -20,7 +20,8 @@ const TABS = {
 };
 const KEYCOL = { session: 'session_id', tally: 'entry_id', transfer: 'entry_id', log: 'entry_id' };
 
-function prop_(k){ return PropertiesService.getScriptProperties().getProperty(k) || ''; }
+const DEFAULTS = {WRITE_TOKEN:'', READ_KEY:''}; // or set Script properties instead (safer if you share this script)
+function prop_(k){ return PropertiesService.getScriptProperties().getProperty(k) || DEFAULTS[k] || ''; }
 function out_(obj){ return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON); }
 
 function doPost(e){

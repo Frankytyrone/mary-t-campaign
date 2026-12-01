@@ -44,7 +44,9 @@ The **password is never written down in any file.** Get it from Frank.
 
 - Campaign room sections: **Home**, **Win plan** (The road to a seat with odds; Win simulator with draggable polling-place bars, live odds and confetti; Route to victory; campaign comparison; budget), **Canvass** (returns, from files or the sheet), **Count day** (live tallies, projection, tally-error re-runs, transfer samples, official-count override), **Votes**, **Competition**, **Issues & people** (12-month Facebook analysis, census), **Office** (spending, donations, posters, volunteers, casework; local storage plus backup to the sheet), **Q&A** (20 questions), **About & data** (Connect apps, downloads, evidence, help). Every section has source links.
 - Both apps tested end to end in headless Chrome (tally → paste or file → Count day page).
-- **Not yet done by the owner:** turn on GitHub Pages (Settings → Pages → main / root); create the Google Sheet and deploy `Code.gs` (see SETUP.md); enter the URL, token and key in the campaign room under Connect apps.
+- GitHub Pages is on (main / root).
+- The Google Sheet "Mary T campaign data" and its Apps Script web app ("Mary T campaign sync", Execute as owner, access Anyone) are deployed in the owner's Google account. The web app address, write token and read key are built into the encrypted campaign room, so it connects automatically. They are never written in this repo; the live script holds them in a `DEFAULTS` constant (Script properties override it).
+- End-to-end test passed on 1 Dec 2026: POST with token → row in "Box tallies" → GET with key returned it. The test row was then deleted.
 
 ## Open items and ideas
 
@@ -62,4 +64,4 @@ The **password is never written down in any file.** Get it from Frank.
 
 ## Change log
 
-- **2026-12-01**: First release: encrypted campaign room, canvass and tally PWAs, Apps Script backend. Removed the Mary T v Rebecca McDaid comparison panel (the chart of Aontú vote shares stays). Added the Road to a seat (odds, what wins, getting known, new voters, unowned local issues, timeline), the Q&A accordion, and live odds in the Win simulator. Removed the AI assistant. Password changed at the owner's request.
+- **2026-12-01**: First release: encrypted campaign room, canvass and tally PWAs, Apps Script backend. Removed the Mary T v Rebecca McDaid comparison panel (the chart of Aontú vote shares stays). Added the Road to a seat (odds, what wins, getting known, new voters, unowned local issues, timeline), the Q&A accordion, and live odds in the Win simulator. Removed the AI assistant. Password changed at the owner's request (twice; now a long passphrase). GitHub Pages switched on; Google Sheet and sync script created, deployed and tested.
